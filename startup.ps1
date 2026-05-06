@@ -11,21 +11,22 @@ try {
     if (-Not(Get-Process -Name "vivaldi" -ErrorAction SilentlyContinue)) {
         &"$env:USERPROFILE\AppData\Local\Vivaldi\Application\vivaldi.exe"
     }
-    # Start-Process -FilePath "$env:USERPROFILE\Saved Games\PriScVista\PriScVista.exe"
-    # & "$env:USERPROFILE\AppData\Local\Programs\AutoHotkey\v2\AutoHotkey64.exe" "$env:USERPROFILE\OneDrive\Documents\script\startup_auth.ahk"
     # &"C:\Program Files\LGHUB\system_tray\lghub_system_tray.exe" --background
     # &"C:\Users\anya\Saved Games\umado\Umado.exe"
 
-    # Set-Location 'C:\Program Files\obs-studio\bin\64bit\'
-    # Start-Process -FilePath "C:\Program Files\obs-studio\bin\64bit\obs64.exe" -ArgumentList "--disable-shutdown-check --startreplaybuffer --scene 'CaptureBoard' --startvirtualcam  --profile 'default'"
-
     # バックアップ系
-    Copy-Item -Path "$env:USERPROFILE\AppData\Local\LGHUB\settings.db" -Destination "$env:USERPROFILE\OneDrive\Documents\backup\ghub\settings$((Get-Date).ToString("yyyyMMdd")).db"
-    Copy-Item -Path "$env:USERPROFILE\AppData\Local\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json" -Destination "$env:USERPROFILE\OneDrive\Documents\backup\windowsterminal\settings$((Get-Date).ToString("yyyyMMdd")).json"
-    Copy-Item -Path "$env:USERPROFILE\AppData\Local\Vivaldi\User Data\Default\Bookmarks" -Destination   "$env:USERPROFILE\OneDrive\Documents\backup\vivaldi\bookmarks$((Get-Date).ToString("yyyyMMdd")).json" -Force
-    code --list-extensions > "$env:USERPROFILE\OneDrive\Documents\backup\vscode\vscode_extensions$((Get-Date).ToString("yyyyMMdd")).txt"
+    Copy-Item -Path "$env:USERPROFILE\AppData\Local\LGHUB\settings.db" -Destination "$env:USERPROFILE\OneDrive\Documents\backup\ghub\settings$((Get-Date).ToString("yyyyMM")).db"
+    Copy-Item -Path "$env:USERPROFILE\AppData\Local\Vivaldi\User Data\Default\Bookmarks" -Destination "$env:USERPROFILE\OneDrive\Documents\backup\vivaldi\bookmarks$((Get-Date).ToString("yyyyMM")).json" -Force
     robocopy "C:\Program Files (x86)\Steam\steamapps\common\SlayTheSpire\runs" "$env:USERPROFILE\OneDrive\Documents\backup\slaythespire" /S /R:3 /W:1
-    # winget export --output "$env:USERPROFILE\OneDrive\Documents\backup\winget\winget$((Get-Date).ToString("yyyyMMdd")).json"
+
+    # 東方非Steamのバックアップ
+    $touhouBackupPath = "$env:USERPROFILE\OneDrive\Documents\backup\touhou\東方妖々夢"
+    $touhouBackupBkPath = "$env:USERPROFILE\OneDrive\Documents\backup\touhou\東方妖々夢bk"
+    robocopy $touhouBackupPath $touhouBackupBkPath /MIR /R:3 /W:1
+    robocopy "$env:USERPROFILE\AppData\Local\VirtualStore\Program Files (x86)\東方妖々夢" $touhouBackupPath /S /R:3 /W:1
+    # code --list-extensions > "$env:USERPROFILE\OneDrive\Documents\backup\vscode\vscode_extensions$((Get-Date).ToString("yyyyMM")).txt"
+    # Copy-Item -Path "$env:USERPROFILE\AppData\Local\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json" -Destination "$env:USERPROFILE\OneDrive\Documents\backup\windowsterminal\settings$((Get-Date).ToString("yyyyMM")).json"
+    # winget export --output "$env:USERPROFILE\OneDrive\Documents\backup\winget\winget$((Get-Date).ToString("yyyyMM")).json"
 
     # Videosフォルダのメンテナンス
     # 映像なし画面のスクリーンショットを削除
@@ -55,7 +56,7 @@ try {
         $_.CreationTime -lt (Get-Date).AddDays(-3)
     } | Remove-Item
 
-    # Obsidianメンテナンス
+    # Obsidianの空フォルダと容量4未満のmdファイルを削除
     $items = Get-ChildItem -Recurse -Path 'C:\Users\anya\Documents\obsidian' -Directory
     foreach ($item in $items) {
         if ((Get-ChildItem -Path $item.FullName | Measure-Object).Count -eq 0) {
@@ -69,22 +70,7 @@ try {
         }
     }
 
-    # Obsidian Iconic プラグインの設定修正
-    # $obsidianIconicConfigPath = "$env:USERPROFILE\Documents\obsidian\.obsidian\plugins\iconic\data.json"
-    # if (Test-Path -Path $obsidianIconicConfigPath) {
-    #     $obsidianIconicConfig = (Get-Content -Path $obsidianIconicConfigPath -Raw | ConvertFrom-Json)
-
-    #     # $mergedRules = $obsidianIconicConfig.fileRules + $obsidianIconicConfig.folderRules | Sort-Object -Property 'id' -Unique
-    #     # $obsidianIconicConfig.fileRules = $mergedRules
-    #     # $obsidianIconicConfig.folderRules = $mergedRules
-    #     $obsidianIconicConfig.folderRules = $obsidianIconicConfig.fileRules
-
-    #     $obsidianIconicConfig | ConvertTo-Json -Depth 50 | Out-File $obsidianIconicConfigPath
-    # }
-
     # アップデート系
-    # Update-Module -Name Az -Force
-    # az upgrade
     code --update-extensions
     wsl code --update-extensions
     winget upgrade --all
